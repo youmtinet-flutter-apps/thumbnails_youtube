@@ -97,7 +97,8 @@ android {
 
     defaultConfig {
         applicationId = "com.ymrabtiapps.thumbnails.thumbnail_youtube"
-        minSdk = flutter.minSdkVersion
+        // google_mobile_ads 9.x (Google Mobile Ads SDK 25.5.0) requires API 24+.
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = 36
         versionCode = currentVersionCode
         versionName = currentVersionName
