@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:thumbnail_youtube/lib.dart';
+
 import 'dart:developer';
 
 class ReusableInterstitialAds extends StatefulWidget {
@@ -50,8 +51,10 @@ class ReusableInterstitialAdsState extends State<ReusableInterstitialAds> {
     if (_interstitialAd == null) {
       return;
     }
-    _interstitialAd?.fullScreenContentCallback = FullScreenContentCallback<InterstitialAd>(
-      onAdShowedFullScreenContent: (InterstitialAd ad) => log('$ad onAdShowedFullScreenContent.'),
+    _interstitialAd
+        ?.fullScreenContentCallback = FullScreenContentCallback<InterstitialAd>(
+      onAdShowedFullScreenContent: (InterstitialAd ad) =>
+          log('$ad onAdShowedFullScreenContent.'),
       onAdDismissedFullScreenContent: (InterstitialAd ad) {
         log('$ad onAdDismissedFullScreenContent.');
         ad.dispose();

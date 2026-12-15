@@ -6,13 +6,21 @@ class ButtonScaleTransition extends StatefulWidget {
   final double scaleFactor;
   final Duration duration;
   final bool stayOnBottom;
-  ButtonScaleTransition({Key? key, required this.child, required this.onPressed, this.scaleFactor = 2, this.duration = const Duration(milliseconds: 80), this.stayOnBottom = false}) : super(key: key);
+  ButtonScaleTransition({
+    Key? key,
+    required this.child,
+    required this.onPressed,
+    this.scaleFactor = 2,
+    this.duration = const Duration(milliseconds: 80),
+    this.stayOnBottom = false,
+  }) : super(key: key);
 
   @override
   _ButtonScaleTransitionState createState() => _ButtonScaleTransitionState();
 }
 
-class _ButtonScaleTransitionState extends State<ButtonScaleTransition> with SingleTickerProviderStateMixin {
+class _ButtonScaleTransitionState extends State<ButtonScaleTransition>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   late double _scale;
@@ -33,10 +41,15 @@ class _ButtonScaleTransitionState extends State<ButtonScaleTransition> with Sing
 
   @override
   void initState() {
-    _controller = AnimationController(vsync: this, duration: duration, lowerBound: 0.0, upperBound: 0.1)
-      ..addListener(() {
-        setState(() {});
-      });
+    _controller =
+        AnimationController(
+          vsync: this,
+          duration: duration,
+          lowerBound: 0.0,
+          upperBound: 0.1,
+        )..addListener(() {
+          setState(() {});
+        });
 
     super.initState();
   }
@@ -63,11 +76,14 @@ class _ButtonScaleTransitionState extends State<ButtonScaleTransition> with Sing
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
-      onLongPressEnd: (LongPressEndDetails details) => _onLongPressEnd(details, context),
+      onLongPressEnd: (LongPressEndDetails details) =>
+          _onLongPressEnd(details, context),
       onHorizontalDragEnd: _onDragEnd,
       onVerticalDragEnd: _onDragEnd,
-      onHorizontalDragUpdate: (DragUpdateDetails details) => _onDragUpdate(details, context),
-      onVerticalDragUpdate: (DragUpdateDetails details) => _onDragUpdate(details, context),
+      onHorizontalDragUpdate: (DragUpdateDetails details) =>
+          _onDragUpdate(details, context),
+      onVerticalDragUpdate: (DragUpdateDetails details) =>
+          _onDragUpdate(details, context),
       child: Transform.scale(key: _childKey, scale: _scale, child: child),
     );
   }
@@ -119,13 +135,17 @@ class _ButtonScaleTransitionState extends State<ButtonScaleTransition> with Sing
   }
 
   bool _isOutsideChildBox(Offset touchPosition) {
-    final RenderBox? childRenderBox = _childKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? childRenderBox =
+        _childKey.currentContext?.findRenderObject() as RenderBox?;
     if (childRenderBox == null) {
       return true;
     }
     final Size childSize = childRenderBox.size;
     final Offset childPosition = childRenderBox.localToGlobal(Offset.zero);
 
-    return (touchPosition.dx < childPosition.dx || touchPosition.dx > childPosition.dx + childSize.width || touchPosition.dy < childPosition.dy || touchPosition.dy > childPosition.dy + childSize.height);
+    return (touchPosition.dx < childPosition.dx ||
+        touchPosition.dx > childPosition.dx + childSize.width ||
+        touchPosition.dy < childPosition.dy ||
+        touchPosition.dy > childPosition.dy + childSize.height);
   }
 }

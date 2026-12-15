@@ -16,12 +16,16 @@ Future<DateTime> getAdsDateTime() async {
 
 Future<void> saveAdsDateTime() async {
   SharedPreferences preferences = await SharedPreferences.getInstance();
-  preferences.setString(PreferencesKeys.adsDateTime.name, DateTime.now().toString());
+  preferences.setString(
+    PreferencesKeys.adsDateTime.name,
+    DateTime.now().toString(),
+  );
 }
 
 Future<List<String>> getLocalHistoric() async {
   SharedPreferences preferences = await SharedPreferences.getInstance();
-  List<String> prev = preferences.getStringList(PreferencesKeys.historic.name) ?? <String>[];
+  List<String> prev =
+      preferences.getStringList(PreferencesKeys.historic.name) ?? <String>[];
   return prev;
 }
 
@@ -35,11 +39,17 @@ Future<void> addToHistoric(String vid) async {
   SharedPreferences preferences = await SharedPreferences.getInstance();
   List<String> prev = await getLocalHistoric();
   if (!prev.contains(vid)) {
-    preferences.setStringList(PreferencesKeys.historic.name, <String>[...prev, vid]);
+    preferences.setStringList(PreferencesKeys.historic.name, <String>[
+      ...prev,
+      vid,
+    ]);
   }
 }
 
-Future<ResStatusCode> resolutionStatus(RsolutionEnum resolution, String videoId) async {
+Future<ResStatusCode> resolutionStatus(
+  RsolutionEnum resolution,
+  String videoId,
+) async {
   Uri url = Uri.https('i.ytimg.com', '/vi/$videoId/${resolution.name}.jpg');
   http.Response response = await http.get(url);
   return ResStatusCode(statusCode: response.statusCode, resoluton: resolution);
@@ -48,17 +58,25 @@ Future<ResStatusCode> resolutionStatus(RsolutionEnum resolution, String videoId)
 Future<void> getImageFromUrl(BuildContext context, String text) async {
   context.read<AppProvider>().setvideoIdFromUrl(context, text);
   String videoId = context.read<AppProvider>().videoId;
-  List<ResStatusCode> resulutionsStatuses = await Future.wait(RsolutionEnum.values.map((RsolutionEnum e) => resolutionStatus(e, videoId)));
-  List<ResStatusCode> available = resulutionsStatuses.where((ResStatusCode e) => e.statusCode == 200).toList();
+  List<ResStatusCode> resulutionsStatuses = await Future.wait(
+    RsolutionEnum.values.map((RsolutionEnum e) => resolutionStatus(e, videoId)),
+  );
+  List<ResStatusCode> available = resulutionsStatuses
+      .where((ResStatusCode e) => e.statusCode == 200)
+      .toList();
   if (available.isNotEmpty) {
     context.read<AppProvider>().updateTextEditor();
-    context.read<AppProvider>().setAvailableChoices(available.map((ResStatusCode e) => e.resoluton).toList());
+    context.read<AppProvider>().setAvailableChoices(
+      available.map((ResStatusCode e) => e.resoluton).toList(),
+    );
     await addToHistoric(videoId);
     await firestoreStatistics(Incremente.views, videoId, context);
   } else {
     context.read<AppProvider>().setvideoId("");
     context.read<AppProvider>().updateTextEditor();
-    Iterable<RsolutionEnum> map = RsolutionEnum.values.map((RsolutionEnum e) => e);
+    Iterable<RsolutionEnum> map = RsolutionEnum.values.map(
+      (RsolutionEnum e) => e,
+    );
     context.read<AppProvider>().setAvailableChoices(map.toList());
   }
 }
@@ -68,7 +86,12 @@ String? convertUrlToId(String url, {bool trimWhitespaces = true}) {
   if (!url.contains("http") && (url.length == 11)) return url;
   if (trimWhitespaces) url = url.trim();
 
-  List<RegExp> list = <RegExp>[RegExp(r"(?:https:\/\/)?(?:www\.|m\.)?youtube\.com\/watch\?v=([_\-a-zA-Z0-9]{11}).*$"), RegExp(r"(?:https:\/\/)?youtu\.be\/([_\-a-zA-Z0-9]{11}).*$")];
+  List<RegExp> list = <RegExp>[
+    RegExp(
+      r"(?:https:\/\/)?(?:www\.|m\.)?youtube\.com\/watch\?v=([_\-a-zA-Z0-9]{11}).*$",
+    ),
+    RegExp(r"(?:https:\/\/)?youtu\.be\/([_\-a-zA-Z0-9]{11}).*$"),
+  ];
   for (RegExp exp in list) {
     Match? match = exp.firstMatch(url);
     if (match != null && match.groupCount >= 1) return match.group(1);
@@ -91,7 +114,13 @@ void appSnackbar(BuildContext context, String title, String message) {
     snackbarStatus: (SnackbarStatus? status) {},
     padding: EdgeInsets.all(30.0),
     margin: EdgeInsets.all(30.0),
-    boxShadows: <BoxShadow>[BoxShadow(blurRadius: 30, blurStyle: BlurStyle.outer, color: Theme.of(context).colorScheme.primary)],
+    boxShadows: <BoxShadow>[
+      BoxShadow(
+        blurRadius: 30,
+        blurStyle: BlurStyle.outer,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ],
     animationDuration: Duration(seconds: 2),
     colorText: Theme.of(context).colorScheme.primary,
     /* mainButton: TextButton(
@@ -101,30 +130,50 @@ void appSnackbar(BuildContext context, String title, String message) {
       child: Text('Dismiss'),
     ), */
     icon: Container(
-      child: Padding(padding: EdgeInsets.all(8.0), child: Icon(Icons.download_done)),
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.primary),
+      child: Padding(
+        padding: EdgeInsets.all(8.0),
+        child: Icon(Icons.download_done),
+      ),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Theme.of(context).colorScheme.primary,
+      ),
     ),
     barBlur: 0,
   );
 }
 
 extension LISTWX<T> on Iterable<T> {
-  Iterable<E> mapFolded<E>(E Function(int index, T current, T next) convert) sync* {
+  Iterable<E> mapFolded<E>(
+    E Function(int index, T current, T next) convert,
+  ) sync* {
     for (int index = 0; index < length - 1; index++) {
       yield convert(index, elementAt(index), elementAt(index + 1));
     }
   }
 
-  Iterable<E> mapFoldedGeneralized<E>(E Function(int index, List<T> items) convert, int groups, int couverage) sync* {
+  Iterable<E> mapFoldedGeneralized<E>(
+    E Function(int index, List<T> items) convert,
+    int groups,
+    int couverage,
+  ) sync* {
     // groups > 1 && couverage >= 0 && couverage < groups;
     int cover = min(couverage, groups - 1);
     int ceiling = length - cover;
     for (int index = 0; index < ceiling; index += groups - cover) {
-      yield convert(index, toList().sublist(index, min(index + groups, length)));
+      yield convert(
+        index,
+        toList().sublist(index, min(index + groups, length)),
+      );
     }
   }
 
-  Iterable<W> whereMapCumuled<E, W>({required E Function(int index, T current, T next) foldFunction, required E Function(E a, E b) reduce, required bool Function(int index, E cumul) test, required W Function(int index, T element) convert}) sync* {
+  Iterable<W> whereMapCumuled<E, W>({
+    required E Function(int index, T current, T next) foldFunction,
+    required E Function(E a, E b) reduce,
+    required bool Function(int index, E cumul) test,
+    required W Function(int index, T element) convert,
+  }) sync* {
     for (int index = 1; index < length; index++) {
       List<T> ftt = toList().sublist(0, index + 1);
       List<E> mpf = ftt.mapFolded<E>(foldFunction).toList();
@@ -133,8 +182,18 @@ extension LISTWX<T> on Iterable<T> {
     }
   }
 
-  W? firstWhereMapCumuled<E, W>({required E Function(int index, T current, T next) foldFunction, required bool Function(int index, E cumul) test, required E Function(E a, E b) reduce, required W Function(int index, T element) convert}) {
-    Iterable<W> where = whereMapCumuled(foldFunction: foldFunction, test: test, convert: convert, reduce: reduce);
+  W? firstWhereMapCumuled<E, W>({
+    required E Function(int index, T current, T next) foldFunction,
+    required bool Function(int index, E cumul) test,
+    required E Function(E a, E b) reduce,
+    required W Function(int index, T element) convert,
+  }) {
+    Iterable<W> where = whereMapCumuled(
+      foldFunction: foldFunction,
+      test: test,
+      convert: convert,
+      reduce: reduce,
+    );
     return where.firstOrNull;
   }
 }

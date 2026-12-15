@@ -25,18 +25,30 @@ class AppImageViewer extends StatelessWidget {
           fit: BoxFit.cover,
           filterQuality: FilterQuality.high,
           repeat: ImageRepeat.repeatX,
-          loadingBuilder: (BuildContext bcntxt, Widget widget, ImageChunkEvent? i) {
-            if (i == null) return widget;
-            return Center(
-              child: SizedBox(width: 24.r, height: 24.r, child: CircularProgressIndicator(strokeWidth: 2)),
-            );
-          },
-          errorBuilder: (BuildContext btext, Object object, StackTrace? stackTrace) {
-            return ErrorWidget(object);
-          },
-          frameBuilder: (BuildContext buildContext, Widget widget, int? op, bool rebuild) {
-            return widget;
-          },
+          loadingBuilder:
+              (BuildContext bcntxt, Widget widget, ImageChunkEvent? i) {
+                if (i == null) return widget;
+                return Center(
+                  child: SizedBox(
+                    width: 24.r,
+                    height: 24.r,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              },
+          errorBuilder:
+              (BuildContext btext, Object object, StackTrace? stackTrace) {
+                return ErrorWidget(object);
+              },
+          frameBuilder:
+              (
+                BuildContext buildContext,
+                Widget widget,
+                int? op,
+                bool rebuild,
+              ) {
+                return widget;
+              },
         ),
       ),
     );
@@ -47,7 +59,8 @@ extension ThemeSata on ThemeData {
   bool get isDarkMode => brightness == Brightness.dark;
   Color get backgroundColor => colorScheme.surface;
 
-  Color get adaptativeTextColor => isDarkMode ? const Color(0xFFF3F3F3) : primaryColorDark;
+  Color get adaptativeTextColor =>
+      isDarkMode ? const Color(0xFFF3F3F3) : primaryColorDark;
 }
 
 class ErreurWidget extends StatelessWidget {
@@ -68,12 +81,16 @@ class ErreurWidget extends StatelessWidget {
 }
 
 class MainImageView extends StatelessWidget {
-  MainImageView({Key? key, required this.showFullscreenMonitor}) : super(key: key);
+  MainImageView({Key? key, required this.showFullscreenMonitor})
+    : super(key: key);
   final bool showFullscreenMonitor;
 
   Future<void> _openFullQuality(BuildContext context) async {
     final String imageUrl = context.read<AppProvider>().thumbnail(maxRes: true);
-    await Get.to<void>(() => FullQualityViewerPage(imageUrl: imageUrl), duration: Duration(milliseconds: 350));
+    await Get.to<void>(
+      () => FullQualityViewerPage(imageUrl: imageUrl),
+      duration: Duration(milliseconds: 350),
+    );
   }
 
   @override
@@ -95,16 +112,31 @@ class MainImageView extends StatelessWidget {
                 right: 0,
                 bottom: 0,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 10.r),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.r,
+                    vertical: 10.r,
+                  ),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: <Color>[Colors.transparent, Colors.black.withValues(alpha: 0.65)]),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.65),
+                      ],
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
                     children: <Widget>[
                       Icon(Icons.open_in_full, color: Colors.white, size: 18.r),
                       SizedBox(width: 8.r),
-                      Text(context.l10n.openFullQuality, style: theme.textTheme.labelLarge?.copyWith(color: Colors.white)),
+                      Text(
+                        context.l10n.openFullQuality,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -117,7 +149,8 @@ class MainImageView extends StatelessWidget {
 }
 
 class FullQualityViewerPage extends StatefulWidget {
-  const FullQualityViewerPage({Key? key, required this.imageUrl}) : super(key: key);
+  const FullQualityViewerPage({Key? key, required this.imageUrl})
+    : super(key: key);
 
   final String imageUrl;
 
@@ -130,13 +163,19 @@ class _FullQualityViewerPageState extends State<FullQualityViewerPage> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+    SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
   }
 
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -158,15 +197,35 @@ class _FullQualityViewerPageState extends State<FullQualityViewerPage> {
                       image: NetworkImage(widget.imageUrl),
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.high,
-                      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? progress) {
-                        if (progress == null) return child;
-                        return Center(
-                          child: SizedBox(width: 32.r, height: 32.r, child: CircularProgressIndicator(strokeWidth: 2)),
-                        );
-                      },
-                      errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
-                        return Icon(Icons.broken_image, color: Colors.white70, size: 48.r);
-                      },
+                      loadingBuilder:
+                          (
+                            BuildContext context,
+                            Widget child,
+                            ImageChunkEvent? progress,
+                          ) {
+                            if (progress == null) return child;
+                            return Center(
+                              child: SizedBox(
+                                width: 32.r,
+                                height: 32.r,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            );
+                          },
+                      errorBuilder:
+                          (
+                            BuildContext context,
+                            Object error,
+                            StackTrace? stackTrace,
+                          ) {
+                            return Icon(
+                              Icons.broken_image,
+                              color: Colors.white70,
+                              size: 48.r,
+                            );
+                          },
                     ),
                   ),
                 ),
@@ -190,7 +249,8 @@ class _FullQualityViewerPageState extends State<FullQualityViewerPage> {
 }
 
 class AppInputField extends StatelessWidget {
-  AppInputField({Key? key, this.onPressed, required this.textEditingController}) : super(key: key);
+  AppInputField({Key? key, this.onPressed, required this.textEditingController})
+    : super(key: key);
   final void Function()? onPressed;
   final TextEditingController textEditingController;
 
@@ -217,7 +277,10 @@ class AppInputField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16.r),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.2),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 1.2,
+          ),
         ),
       ),
     );
@@ -241,7 +304,11 @@ class StackLoading extends StatelessWidget {
             ),
           ),
         ),
-        Container(width: Get.width, height: Get.height, color: Colors.black.withValues(alpha: 0.5)),
+        Container(
+          width: Get.width,
+          height: Get.height,
+          color: Colors.black.withValues(alpha: 0.5),
+        ),
         child,
         if (context.watch<AppProvider>().loading)
           AbsorbPointer(
@@ -257,7 +324,11 @@ class StackLoading extends StatelessWidget {
 }
 
 class ResolutionChoiceWidget extends StatelessWidget {
-  ResolutionChoiceWidget({Key? key, required this.availableChoices, required this.controller}) : super(key: key);
+  ResolutionChoiceWidget({
+    Key? key,
+    required this.availableChoices,
+    required this.controller,
+  }) : super(key: key);
 
   final List<RsolutionEnum> availableChoices;
   final TextEditingController controller;
@@ -265,10 +336,13 @@ class ResolutionChoiceWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomDropdown<String>.search(
-      searchFunction: (String e, String searchPrompt) => e.contains(searchPrompt),
+      searchFunction: (String e, String searchPrompt) =>
+          e.contains(searchPrompt),
       searchableTextItem: (String item) => item,
       hintText: context.l10n.resolutionLabel,
-      items: availableChoices.map((RsolutionEnum e) => e.getResourceFromEnum()).toList(),
+      items: availableChoices
+          .map((RsolutionEnum e) => e.getResourceFromEnum())
+          .toList(),
       itemBgColor: Theme.of(context).colorScheme.primary,
       fillColor: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(10),
@@ -280,10 +354,19 @@ class ResolutionChoiceWidget extends StatelessWidget {
       listItemBuilder: (BuildContext context, String result) {
         return Text(
           result,
-          style: context.watch<AppProvider>().resolution.getResourceFromEnum() == result ? TextStyle(color: Colors.white, fontWeight: FontWeight.bold) : null,
+          style:
+              context.watch<AppProvider>().resolution.getResourceFromEnum() ==
+                  result
+              ? TextStyle(color: Colors.white, fontWeight: FontWeight.bold)
+              : null,
         );
       },
-      selectedStyle: TextStyle(fontWeight: FontWeight.bold, color: context.isDarkMode ? Color(0xFFFFFFFF) : context.theme.colorScheme.primary),
+      selectedStyle: TextStyle(
+        fontWeight: FontWeight.bold,
+        color: context.isDarkMode
+            ? Color(0xFFFFFFFF)
+            : context.theme.colorScheme.primary,
+      ),
       /* onChanged: (value) {
         controller.text = value;
       }, */
@@ -310,9 +393,17 @@ class DownloadButton extends StatelessWidget {
           context.read<AppProvider>().setLoading(true);
           String path = context.read<AppProvider>().thumbnail();
           Uint8List bites = await getUint8ListFromImagePath(path);
-          SaveResult afterSave = await SaverGallery.saveImage(bites, skipIfExists: true, fileName: basename(path));
+          SaveResult afterSave = await SaverGallery.saveImage(
+            bites,
+            skipIfExists: true,
+            fileName: basename(path),
+          );
           if (!afterSave.isSuccess) return;
-          appSnackbar(context, context.l10n.infoTitle, context.l10n.downloadSuccess);
+          appSnackbar(
+            context,
+            context.l10n.infoTitle,
+            context.l10n.downloadSuccess,
+          );
           context.read<AppProvider>().setLoading(false);
         } on Exception catch (_) {
           context.read<AppProvider>().setLoading(false);
@@ -323,7 +414,14 @@ class DownloadButton extends StatelessWidget {
         width: 60,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: <Color>[primary.withBlue((primary.b * 255.0).round().clamp(0, 255) + 50), primary]),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              primary.withBlue((primary.b * 255.0).round().clamp(0, 255) + 50),
+              primary,
+            ],
+          ),
           color: primary,
         ),
         child: Icon(Icons.download, color: Colors.white),
@@ -333,15 +431,23 @@ class DownloadButton extends StatelessWidget {
 }
 
 class WatchOnYouTubeButton extends StatelessWidget {
-  const WatchOnYouTubeButton({Key? key, required this.videoId}) : super(key: key);
+  const WatchOnYouTubeButton({Key? key, required this.videoId})
+    : super(key: key);
 
   final String videoId;
 
   Future<void> _launchVideo(BuildContext context) async {
     final Uri url = Uri.parse('https://www.youtube.com/watch?v=$videoId');
-    final bool launched = await launchUrl(url, mode: LaunchMode.externalApplication);
+    final bool launched = await launchUrl(
+      url,
+      mode: LaunchMode.externalApplication,
+    );
     if (!launched) {
-      appSnackbar(context, context.l10n.errorTitle, context.l10n.youtubeOpenFailed);
+      appSnackbar(
+        context,
+        context.l10n.errorTitle,
+        context.l10n.youtubeOpenFailed,
+      );
     }
   }
 

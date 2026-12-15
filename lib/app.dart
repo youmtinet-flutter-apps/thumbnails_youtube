@@ -15,7 +15,8 @@ class ThmbHomePage extends StatefulWidget {
 class _ThmbHomePageState extends State<ThmbHomePage> {
   bool showFullscreenMonitor = true;
 
-  final GlobalKey<ReusableInterstitialAdsState> _globalKey = GlobalKey<ReusableInterstitialAdsState>();
+  final GlobalKey<ReusableInterstitialAdsState> _globalKey =
+      GlobalKey<ReusableInterstitialAdsState>();
 
   @override
   void initState() {
@@ -25,15 +26,28 @@ class _ThmbHomePageState extends State<ThmbHomePage> {
   @override
   Widget build(BuildContext context) {
     String videoId = context.watch<AppProvider>().videoId;
-    List<RsolutionEnum> availableChoices = context.watch<AppProvider>().availableChoices;
+    List<RsolutionEnum> availableChoices = context
+        .watch<AppProvider>()
+        .availableChoices;
     return StackLoading(
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.l10n.appTitle),
           centerTitle: true,
           elevation: 0,
-          actions: <Widget>[TextButton(onPressed: () => context.read<AppProvider>().toggleLocale(), child: Text(context.watch<AppProvider>().locale.languageCode.toUpperCase()))],
-          titleTextStyle: TextStyle(color: context.theme.textTheme.titleLarge?.color, fontSize: 20, fontWeight: FontWeight.bold),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => context.read<AppProvider>().toggleLocale(),
+              child: Text(
+                context.watch<AppProvider>().locale.languageCode.toUpperCase(),
+              ),
+            ),
+          ],
+          titleTextStyle: TextStyle(
+            color: context.theme.textTheme.titleLarge?.color,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         backgroundColor: Colors.transparent,
         body: SingleChildScrollView(
@@ -47,23 +61,35 @@ class _ThmbHomePageState extends State<ThmbHomePage> {
                 ReusableInterstitialAds(
                   key: _globalKey,
                   child: AppInputField(
-                    textEditingController: context.watch<AppProvider>().textEditingController,
+                    textEditingController: context
+                        .watch<AppProvider>()
+                        .textEditingController,
                     onPressed: () async {
-                      String text2 = context.read<AppProvider>().textEditingController.text;
+                      String text2 = context
+                          .read<AppProvider>()
+                          .textEditingController
+                          .text;
                       await getImageFromUrl(context, text2);
                       if (context.read<AppProvider>().isAdsTime) {
-                        await _globalKey.currentState?.showInterstitialAdIfAvailable();
+                        await _globalKey.currentState
+                            ?.showInterstitialAdIfAvailable();
                       }
 
                       await getImageFromUrl(context, text2);
                     },
                   ),
                 ),
-                if (videoId.isNotEmpty) MainImageView(showFullscreenMonitor: showFullscreenMonitor),
+                if (videoId.isNotEmpty)
+                  MainImageView(showFullscreenMonitor: showFullscreenMonitor),
                 if (availableChoices.isNotEmpty)
                   SizedBox(
                     width: double.infinity,
-                    child: ResolutionChoiceWidget(availableChoices: availableChoices, controller: context.watch<AppProvider>().resolutionSelectionController),
+                    child: ResolutionChoiceWidget(
+                      availableChoices: availableChoices,
+                      controller: context
+                          .watch<AppProvider>()
+                          .resolutionSelectionController,
+                    ),
                   ),
                 if (videoId.isNotEmpty)
                   Wrap(
@@ -91,13 +117,20 @@ class _ThmbHomePageState extends State<ThmbHomePage> {
                     Radius.circular(2),
                   ), */
             ),
-            child: Padding(padding: EdgeInsets.all(18.0.w), child: Icon(Icons.paste)),
+            child: Padding(
+              padding: EdgeInsets.all(18.0.w),
+              child: Icon(Icons.paste),
+            ),
           ),
           onTap: () async {
             try {
               context.read<AppProvider>().setLoading(true);
-              context.read<AppProvider>().setResolution(RsolutionEnum.mqdefault);
-              ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
+              context.read<AppProvider>().setResolution(
+                RsolutionEnum.mqdefault,
+              );
+              ClipboardData? data = await Clipboard.getData(
+                Clipboard.kTextPlain,
+              );
               if (data == null) return;
               String? text = data.text;
               if (text == null) return;
@@ -108,7 +141,11 @@ class _ThmbHomePageState extends State<ThmbHomePage> {
               context.read<AppProvider>().setLoading(false);
             } on Exception catch (_) {
               context.read<AppProvider>().setLoading(false);
-              appSnackbar(context, context.l10n.errorTitle, context.l10n.videoLoadError);
+              appSnackbar(
+                context,
+                context.l10n.errorTitle,
+                context.l10n.videoLoadError,
+              );
             }
           },
         ),

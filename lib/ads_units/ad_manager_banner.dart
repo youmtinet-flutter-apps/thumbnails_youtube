@@ -7,10 +7,12 @@ class ReusableInlineManagerBanner extends StatefulWidget {
   const ReusableInlineManagerBanner({super.key});
 
   @override
-  _ReusableInlineManagerBannerState createState() => _ReusableInlineManagerBannerState();
+  _ReusableInlineManagerBannerState createState() =>
+      _ReusableInlineManagerBannerState();
 }
 
-class _ReusableInlineManagerBannerState extends State<ReusableInlineManagerBanner> {
+class _ReusableInlineManagerBannerState
+    extends State<ReusableInlineManagerBanner> {
   AdManagerBannerAd? _adManagerBannerAd;
   bool _adManagerBannerAdIsLoaded = false;
 

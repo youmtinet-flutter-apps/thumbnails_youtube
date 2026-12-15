@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'dart:math';
 
 class ResolutionList {
@@ -22,7 +23,11 @@ class ResStatusCodeVideo {
   RsolutionEnum resoluton;
   int statusCode;
   VideoThumbnailMetataData video;
-  ResStatusCodeVideo({required this.resoluton, required this.statusCode, required this.video});
+  ResStatusCodeVideo({
+    required this.resoluton,
+    required this.statusCode,
+    required this.video,
+  });
 
   @override
   String toString() {
@@ -37,7 +42,14 @@ class VideoThumbnailMetataData {
   late int views;
   late int likes;
   bool isLocal = false;
-  VideoThumbnailMetataData({required this.videoId, required this.lastuse, required this.downloads, required this.views, required this.likes, this.isLocal = false});
+  VideoThumbnailMetataData({
+    required this.videoId,
+    required this.lastuse,
+    required this.downloads,
+    required this.views,
+    required this.likes,
+    this.isLocal = false,
+  });
   VideoThumbnailMetataData.fromJson(Map<String, dynamic> data) {
     lastuse = data["lastuse"];
     downloads = data["downloads"];
@@ -46,10 +58,23 @@ class VideoThumbnailMetataData {
     likes = data["likes"];
   }
   VideoThumbnailMetataData copyWith(List<String> vId) {
-    return VideoThumbnailMetataData(lastuse: lastuse, downloads: downloads, videoId: videoId, views: views, likes: likes, isLocal: vId.contains(videoId));
+    return VideoThumbnailMetataData(
+      lastuse: lastuse,
+      downloads: downloads,
+      videoId: videoId,
+      views: views,
+      likes: likes,
+      isLocal: vId.contains(videoId),
+    );
   }
 
-  Map<String, dynamic> toMap() => (<String, dynamic>{"lastuse": lastuse, "downloads": downloads, "videoId": videoId, "views": views, "likes": likes});
+  Map<String, dynamic> toMap() => (<String, dynamic>{
+    "lastuse": lastuse,
+    "downloads": downloads,
+    "videoId": videoId,
+    "views": views,
+    "likes": likes,
+  });
   @override
   String toString() {
     return "VideoThumbnailMetataData(lastuse = $lastuse, downloads = $downloads, videoId = $videoId, views = $views, likes = $likes)";
@@ -57,7 +82,13 @@ class VideoThumbnailMetataData {
 
   @override
   bool operator ==(Object other) {
-    return other is VideoThumbnailMetataData && other.runtimeType == runtimeType && other.lastuse == lastuse && other.downloads == downloads && other.videoId == videoId && other.views == views && other.likes == likes;
+    return other is VideoThumbnailMetataData &&
+        other.runtimeType == runtimeType &&
+        other.lastuse == lastuse &&
+        other.downloads == downloads &&
+        other.videoId == videoId &&
+        other.views == views &&
+        other.likes == likes;
   }
 
   @override

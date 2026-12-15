@@ -25,21 +25,40 @@ extension NumberFormatter on num {
   }
 }
 
-int randomInt(int minimum, int maximum) => minimum + Random().nextInt(maximum - minimum);
-double randomDouble(num minimum, num maximum) => minimum + (maximum - minimum) * Random().nextDouble();
+int randomInt(int minimum, int maximum) =>
+    minimum + Random().nextInt(maximum - minimum);
+double randomDouble(num minimum, num maximum) =>
+    minimum + (maximum - minimum) * Random().nextDouble();
 bool randomBool() => Random().nextBool();
 
 extension ColorX on Color {
   Color transform(bool reverse) {
-    return reverse ? Color.from(red: (255 - r) / 255, green: (255 - g) / 255, blue: (255 - b) / 255, alpha: a) : this;
+    return reverse
+        ? Color.from(
+            red: (255 - r) / 255,
+            green: (255 - g) / 255,
+            blue: (255 - b) / 255,
+            alpha: a,
+          )
+        : this;
   }
 
   Color _darker(int value) {
-    return Color.fromARGB((a * 255).round(), (r * 255 - value).clamp(0, 255).toInt(), (g * 255 - value).clamp(0, 255).toInt(), (b * 255 - value).clamp(0, 255).toInt());
+    return Color.fromARGB(
+      (a * 255).round(),
+      (r * 255 - value).clamp(0, 255).toInt(),
+      (g * 255 - value).clamp(0, 255).toInt(),
+      (b * 255 - value).clamp(0, 255).toInt(),
+    );
   }
 
   Color _lighter(int value) {
-    return Color.fromARGB((a * 255).round(), (r * 255 + value).clamp(0, 255).toInt(), (g * 255 + value).clamp(0, 255).toInt(), (b * 255 + value).clamp(0, 255).toInt());
+    return Color.fromARGB(
+      (a * 255).round(),
+      (r * 255 + value).clamp(0, 255).toInt(),
+      (g * 255 + value).clamp(0, 255).toInt(),
+      (b * 255 + value).clamp(0, 255).toInt(),
+    );
   }
 
   Color contrast(int value, bool dark) {
@@ -56,8 +75,14 @@ extension ColorX on Color {
 }
 
 extension BuilderExtension on Widget {
-  Widget withPadding(EdgeInsetsGeometry padding) => Padding(padding: padding, child: this);
-  Widget withSymmetricPadding({double horizontal = 0.0, double vertical = 0.0}) => withPadding(EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical));
+  Widget withPadding(EdgeInsetsGeometry padding) =>
+      Padding(padding: padding, child: this);
+  Widget withSymmetricPadding({
+    double horizontal = 0.0,
+    double vertical = 0.0,
+  }) => withPadding(
+    EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
+  );
   Widget withAllPadding(double padding) => withPadding(EdgeInsets.all(padding));
 }
 

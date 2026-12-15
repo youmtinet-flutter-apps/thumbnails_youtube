@@ -11,7 +11,8 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
   late DateTime _datetimeAds;
   Locale _locale = const Locale('en');
   final TextEditingController textEditingController = TextEditingController();
-  final TextEditingController resolutionSelectionController = TextEditingController();
+  final TextEditingController resolutionSelectionController =
+      TextEditingController();
 
   AppProvider({required DateTime datetimeAds}) {
     _datetimeAds = datetimeAds;
@@ -20,7 +21,8 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
   String get videoId => _videoId;
   List<RsolutionEnum> get availableChoices => _availableChoices;
   RsolutionEnum get resolution => _resolution;
-  bool get isAdsTime => _datetimeAds.isBefore(DateTime.now().subtract(Duration(minutes: 10)));
+  bool get isAdsTime =>
+      _datetimeAds.isBefore(DateTime.now().subtract(Duration(minutes: 10)));
   bool get loading => _loading;
   Locale get locale => _locale;
 
@@ -29,9 +31,16 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
     notifyListeners();
   }
 
-  String thumbnail({String? videoId, bool maxRes = false, bool mainView = true}) {
-    RsolutionEnum rsolutionEnum = (maxRes ? _availableChoices.last : (mainView ? _resolution : RsolutionEnum.mqdefault));
-    String thum = "https://i.ytimg.com/vi/${videoId ?? _videoId}/${rsolutionEnum.name}.jpg";
+  String thumbnail({
+    String? videoId,
+    bool maxRes = false,
+    bool mainView = true,
+  }) {
+    RsolutionEnum rsolutionEnum = (maxRes
+        ? _availableChoices.last
+        : (mainView ? _resolution : RsolutionEnum.mqdefault));
+    String thum =
+        "https://i.ytimg.com/vi/${videoId ?? _videoId}/${rsolutionEnum.name}.jpg";
     return thum;
   }
 
@@ -52,7 +61,9 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
   }
 
   void toggleLocale() {
-    setLocale(_locale.languageCode == 'en' ? const Locale('fr') : const Locale('en'));
+    setLocale(
+      _locale.languageCode == 'en' ? const Locale('fr') : const Locale('en'),
+    );
   }
 
   void updateTextEditor() {
@@ -87,13 +98,19 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
     notifyListeners();
   }
 
-  Future<void> addLike(VideoThumbnailMetataData value, BuildContext context) async {
+  Future<void> addLike(
+    VideoThumbnailMetataData value,
+    BuildContext context,
+  ) async {
     await firestoreStatistics(Incremente.likes, value.videoId, context);
     value.likes++;
     notifyListeners();
   }
 
-  Future<void> addView(VideoThumbnailMetataData value, BuildContext context) async {
+  Future<void> addView(
+    VideoThumbnailMetataData value,
+    BuildContext context,
+  ) async {
     await firestoreStatistics(Incremente.views, value.videoId, context);
     value.views++;
     notifyListeners();
@@ -102,8 +119,15 @@ class AppProvider with ChangeNotifier, DiagnosticableTreeMixin {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<TextEditingController>('textEditingController', textEditingController));
-    properties.add(IterableProperty<RsolutionEnum>('_availableChoices', _availableChoices));
+    properties.add(
+      DiagnosticsProperty<TextEditingController>(
+        'textEditingController',
+        textEditingController,
+      ),
+    );
+    properties.add(
+      IterableProperty<RsolutionEnum>('_availableChoices', _availableChoices),
+    );
     properties.add(EnumProperty<RsolutionEnum>('_resolution', _resolution));
     properties.add(DiagnosticsProperty<DateTime>('_datetimeAds', _datetimeAds));
     properties.add(StringProperty('_videoId', _videoId));

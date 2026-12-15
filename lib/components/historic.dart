@@ -20,9 +20,14 @@ class _HistoricFeaturedAllState extends State<HistoricFeaturedAll> {
   //
   @override
   void initState() {
-    CollectionReference<Map<String, dynamic>> collection = FirebaseFirestore.instance.collection('statistics');
+    CollectionReference<Map<String, dynamic>> collection = FirebaseFirestore
+        .instance
+        .collection('statistics');
     if (widget.preview) {
-      _sataStream = collection.orderBy('views', descending: true).limit(5).snapshots();
+      _sataStream = collection
+          .orderBy('views', descending: true)
+          .limit(5)
+          .snapshots();
     } else {
       _sataStream = collection.orderBy('views', descending: false).snapshots();
     }
@@ -33,29 +38,40 @@ class _HistoricFeaturedAllState extends State<HistoricFeaturedAll> {
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _sataStream,
-      builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
-        if (snapshot.hasError) {
-          return Center(child: Text(context.l10n.errorWithReason(snapshot.error.toString())));
-        }
-        if (!snapshot.hasData) {
-          return Center(child: Text(context.l10n.loading));
-        }
-        return HistoricBuilder(
-          preview: widget.preview,
-          historic:
-              snapshot.data?.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> e) {
-                Map<String, dynamic> data = e.data();
-                return VideoThumbnailMetataData.fromJson(data);
-              }).toList() ??
-              <VideoThumbnailMetataData>[],
-        );
-      },
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot,
+          ) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Text(
+                  context.l10n.errorWithReason(snapshot.error.toString()),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return Center(child: Text(context.l10n.loading));
+            }
+            return HistoricBuilder(
+              preview: widget.preview,
+              historic:
+                  snapshot.data?.docs.map((
+                    QueryDocumentSnapshot<Map<String, dynamic>> e,
+                  ) {
+                    Map<String, dynamic> data = e.data();
+                    return VideoThumbnailMetataData.fromJson(data);
+                  }).toList() ??
+                  <VideoThumbnailMetataData>[],
+            );
+          },
     );
   }
 }
 
 class HistoricBuilder extends StatefulWidget {
-  HistoricBuilder({Key? key, required this.historic, this.preview = false}) : super(key: key);
+  HistoricBuilder({Key? key, required this.historic, this.preview = false})
+    : super(key: key);
   final bool preview;
   final List<VideoThumbnailMetataData> historic;
 
@@ -74,8 +90,19 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> listWidgets = List<Widget>.generate(widget.preview ? 5 : widget.historic.length, (int index) => _gridChildrenBuilder(index, widget.preview));
-    List<Widget> listCouples = listWidgets.mapFoldedGeneralized((int index, List<Widget> items) => Row(children: items.map((Widget e) => Expanded(child: e)).toList()), 2, 0).toList();
+    List<Widget> listWidgets = List<Widget>.generate(
+      widget.preview ? 5 : widget.historic.length,
+      (int index) => _gridChildrenBuilder(index, widget.preview),
+    );
+    List<Widget> listCouples = listWidgets
+        .mapFoldedGeneralized(
+          (int index, List<Widget> items) => Row(
+            children: items.map((Widget e) => Expanded(child: e)).toList(),
+          ),
+          2,
+          0,
+        )
+        .toList();
 
     //  = context.watch<AppProvider>().firebaseHistory;
     /* return Padding(
@@ -103,7 +130,8 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
         },
         physics: BouncingScrollPhysics(),
         shrinkWrap: widget.preview,
-        itemBuilder: (BuildContext context, int index) => listCouples.elementAt(index),
+        itemBuilder: (BuildContext context, int index) =>
+            listCouples.elementAt(index),
         itemCount: listCouples.length,
         // childrenDelegate: SliverChildBuilderDelegate(_gridChildrenBuilder),
       ),
@@ -111,9 +139,12 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
   }
 
   Widget _gridChildrenBuilder(int index, bool preview) {
-    int index2 = (widget.historic.length - (index + 1)) % widget.historic.length;
+    int index2 =
+        (widget.historic.length - (index + 1)) % widget.historic.length;
     VideoThumbnailMetataData vid = widget.historic[index2];
-    DateTime lastuse = DateTime.fromMillisecondsSinceEpoch(vid.lastuse.millisecondsSinceEpoch);
+    DateTime lastuse = DateTime.fromMillisecondsSinceEpoch(
+      vid.lastuse.millisecondsSinceEpoch,
+    );
     return Builder(
       builder: (BuildContext context) {
         return Padding(
@@ -122,16 +153,25 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
             onTap: () async {
               try {
                 context.read<AppProvider>().setLoading(true);
-                context.read<AppProvider>().setResolution(RsolutionEnum.mqdefault);
+                context.read<AppProvider>().setResolution(
+                  RsolutionEnum.mqdefault,
+                );
                 List<ResStatusCode> resulutionsStatuses = await Future.wait(
                   //
-                  RsolutionEnum.values.map((RsolutionEnum e) => resolutionStatus(e, vid.videoId)),
+                  RsolutionEnum.values.map(
+                    (RsolutionEnum e) => resolutionStatus(e, vid.videoId),
+                  ),
                 );
-                List<ResStatusCode> available = resulutionsStatuses.where((ResStatusCode e) => e.statusCode == 200).toList();
-                context.read<AppProvider>().setAvailableChoices(available.map((ResStatusCode e) => e.resoluton).toList());
+                List<ResStatusCode> available = resulutionsStatuses
+                    .where((ResStatusCode e) => e.statusCode == 200)
+                    .toList();
+                context.read<AppProvider>().setAvailableChoices(
+                  available.map((ResStatusCode e) => e.resoluton).toList(),
+                );
                 bool isAdsTime = context.read<AppProvider>().isAdsTime;
                 if (isAdsTime) {
-                  final GlobalKey<ReusableInterstitialAdsState> _globalKey = GlobalKey<ReusableInterstitialAdsState>();
+                  final GlobalKey<ReusableInterstitialAdsState> _globalKey =
+                      GlobalKey<ReusableInterstitialAdsState>();
                   await Get.dialog(
                     AlertDialog(
                       title: Text(context.l10n.adsDialogTitle),
@@ -148,7 +188,8 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
                     ),
                   );
                   await context.read<AppProvider>().updateAdsTime();
-                  await _globalKey.currentState?.showInterstitialAdIfAvailable();
+                  await _globalKey.currentState
+                      ?.showInterstitialAdIfAvailable();
                 }
                 await addToHistoric(vid.videoId);
                 context.read<AppProvider>().addFromLocal(vid);
@@ -161,7 +202,11 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
                 }
               } catch (e) {
                 context.read<AppProvider>().setLoading(false);
-                appSnackbar(context, context.l10n.errorTitle, context.l10n.videoLoadError);
+                appSnackbar(
+                  context,
+                  context.l10n.errorTitle,
+                  context.l10n.videoLoadError,
+                );
               }
             },
             child: PhysicalModel(
@@ -175,55 +220,120 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       ClipRRect(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(12),
+                        ),
                         // decoration: BoxDecoration(borderRadius: BorderRadius.circular(28)),
                         child: Image(
-                          image: NetworkImage(context.watch<AppProvider>().thumbnail(videoId: vid.videoId, mainView: false)),
-                          errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
-                            return LimitedBox(child: Image.asset('assets/launcher.png', width: 50));
-                          },
-                          loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
-                            if (loadingProgress == null) {
-                              return child; // Display the image when loading is complete
-                            } else {
-                              return Center(child: CircularProgressIndicator(value: loadingProgress.expectedTotalBytes != null ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes! : null));
-                            }
-                          },
+                          image: NetworkImage(
+                            context.watch<AppProvider>().thumbnail(
+                              videoId: vid.videoId,
+                              mainView: false,
+                            ),
+                          ),
+                          errorBuilder:
+                              (
+                                BuildContext context,
+                                Object error,
+                                StackTrace? stackTrace,
+                              ) {
+                                return LimitedBox(
+                                  child: Image.asset(
+                                    'assets/launcher.png',
+                                    width: 50,
+                                  ),
+                                );
+                              },
+                          loadingBuilder:
+                              (
+                                BuildContext context,
+                                Widget child,
+                                ImageChunkEvent? loadingProgress,
+                              ) {
+                                if (loadingProgress == null) {
+                                  return child; // Display the image when loading is complete
+                                } else {
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      value:
+                                          loadingProgress.expectedTotalBytes !=
+                                              null
+                                          ? loadingProgress
+                                                    .cumulativeBytesLoaded /
+                                                loadingProgress
+                                                    .expectedTotalBytes!
+                                          : null,
+                                    ),
+                                  );
+                                }
+                              },
                         ),
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 4.0),
                         child: Row(
                           children: <Widget>[
-                            Icon(vid.isLocal ? Icons.folder : Icons.cloud, color: Colors.white, size: 16),
+                            Icon(
+                              vid.isLocal ? Icons.folder : Icons.cloud,
+                              color: Colors.white,
+                              size: 16,
+                            ),
                             //
                             Expanded(child: SizedBox()),
                             //
-                            Icon(CupertinoIcons.cloud_download_fill, color: Colors.white, size: 16),
-                            Text(vid.downloads.toString(), style: TextStyle(color: Colors.white)),
+                            Icon(
+                              CupertinoIcons.cloud_download_fill,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            Text(
+                              vid.downloads.toString(),
+                              style: TextStyle(color: Colors.white),
+                            ),
                             SizedBox(width: 8),
 
                             //
-                            Icon(Icons.remove_red_eye, color: Colors.white, size: 16),
-                            Text(vid.views.toString(), style: TextStyle(color: Colors.white)),
+                            Icon(
+                              Icons.remove_red_eye,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            Text(
+                              vid.views.toString(),
+                              style: TextStyle(color: Colors.white),
+                            ),
                             SizedBox(width: 8),
                             //
                             InkWell(
                               onTap: () async {
                                 try {
                                   context.read<AppProvider>().setLoading(true);
-                                  await context.read<AppProvider>().addLike(vid, context);
+                                  await context.read<AppProvider>().addLike(
+                                    vid,
+                                    context,
+                                  );
                                   context.read<AppProvider>().setLoading(false);
                                 } catch (e) {
                                   context.read<AppProvider>().setLoading(false);
-                                  appSnackbar(context, context.l10n.errorTitle, context.l10n.videoLoadError);
+                                  appSnackbar(
+                                    context,
+                                    context.l10n.errorTitle,
+                                    context.l10n.videoLoadError,
+                                  );
                                 }
                               },
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  Icon(CupertinoIcons.heart_solid, color: Colors.white, size: 16),
-                                  Text(vid.likes.toString(), style: TextStyle(color: Colors.white)),
+                                  Icon(
+                                    CupertinoIcons.heart_solid,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                  Text(
+                                    vid.likes.toString(),
+                                    style: TextStyle(color: Colors.white),
+                                  ),
                                 ],
                               ),
                             ),
@@ -232,7 +342,10 @@ class _HistoricBuilderState extends State<HistoricBuilder> {
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: Text(DateFormat.yMMMMEEEEd().format(lastuse).toString(), style: TextStyle(color: Colors.white)),
+                        child: Text(
+                          DateFormat.yMMMMEEEEd().format(lastuse).toString(),
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     ],
                   ),
@@ -257,7 +370,9 @@ class AllHistory extends StatelessWidget {
           title: Text(context.l10n.historyTitle),
           centerTitle: true,
           elevation: 0,
-          titleTextStyle: TextStyle(color: Theme.of(context).textTheme.titleLarge?.color),
+          titleTextStyle: TextStyle(
+            color: Theme.of(context).textTheme.titleLarge?.color,
+          ),
         ),
 
         backgroundColor: Colors.transparent,
