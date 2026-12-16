@@ -31,6 +31,8 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0 # full history so `git rev-list --count HEAD` gives a real versionCode
 
             - name: Extract version from tag
               if: startsWith(github.ref, 'refs/tags/v')
@@ -69,28 +71,28 @@ jobs:
                   mkdir -p android/app/keystore
                   echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/keythumbnails.jks
 
-            - name: Write key.properties
-              if: inputs.promote_from == '' || inputs.promote_from == null
-              run: |
-                  cat > android/key.properties <<EOF
-                  storeFile=keythumbnails.jks
-                  storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-                  keyAlias=${{ secrets.KEY_ALIAS }}
-                  keyPassword=${{ secrets.KEY_PASSWORD }}
-                  EOF
-
-            - name: Write version.properties
+            # app/build.gradle.kts reads signing + version only from android/local.properties
+            # (flutter pub get already created it, so append).
+            - name: Write signing & version to local.properties
               if: inputs.promote_from == '' || inputs.promote_from == null
               run: |
                   TAG="${{ github.ref_name }}"
-                  VERSION_NAME="${TAG#v}"
-                  VERSION_NAME="${VERSION_NAME%+*}"
+                  if [[ "${{ github.ref_type }}" == "tag" ]]; then
+                    VERSION_NAME="${TAG#v}"
+                    VERSION_NAME="${VERSION_NAME%+*}"
+                  else
+                    VERSION_NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+                  fi
                   if [[ "$TAG" == *"+"* ]]; then
                     VERSION_CODE="${TAG##*+}"
                   else
                     VERSION_CODE=$(git rev-list --count HEAD)
                   fi
-                  cat > android/version.properties <<EOF
+                  cat >> android/local.properties <<EOF
+                  release.storeFile=keythumbnails.jks
+                  release.storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+                  release.keyAlias=${{ secrets.KEY_ALIAS }}
+                  release.keyPassword=${{ secrets.KEY_PASSWORD }}
                   versionCode=${VERSION_CODE}
                   versionName=${VERSION_NAME}
                   EOF
@@ -144,5 +146,4 @@ jobs:
               run: |
                   rm -f android/google-play-service-account.json
                   rm -f android/app/keythumbnails.jks
-                  rm -f android/key.properties
-                  rm -f android/version.properties
+                  rm -f android/local.properties
