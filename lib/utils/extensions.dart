@@ -34,12 +34,7 @@ bool randomBool() => Random().nextBool();
 extension ColorX on Color {
   Color transform(bool reverse) {
     return reverse
-        ? Color.from(
-            red: (255 - r) / 255,
-            green: (255 - g) / 255,
-            blue: (255 - b) / 255,
-            alpha: a,
-          )
+        ? Color.from(red: 1 - r, green: 1 - g, blue: 1 - b, alpha: a)
         : this;
   }
 

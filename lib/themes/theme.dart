@@ -46,7 +46,11 @@ ThemeData theme({required bool dark}) {
   //   TextTheme textTheme = GoogleFonts.interTextTheme();
   TextTheme textTheme = TextTheme(
     // Body
-    bodySmall /*$*****/ : ts.copyWith(fontSize: 09.spMin, fontWeight: FontWeight.bold, color: ts.color?.contrast(-30, dark)),
+    bodySmall /*$*****/ : ts.copyWith(
+      fontSize: 09.spMin,
+      fontWeight: FontWeight.bold,
+      color: ts.color?.contrast(-30, dark),
+    ),
     bodyMedium
     /******/
     : ts.copyWith(
@@ -83,8 +87,12 @@ ThemeData theme({required bool dark}) {
     headlineMedium /**/ : ts.copyWith(fontSize: 14.spMin),
     headlineLarge /*$*/ : ts.copyWith(fontSize: 18.spMin),
   );
-  double maxWidth = Platform.isAndroid || Platform.isIOS || Platform.isFuchsia ? double.maxFinite : 600.0;
-  WidgetStateProp<double> elevationButton = WidgetStateProp<double>((Set<WidgetState> states) {
+  double maxWidth = Platform.isAndroid || Platform.isIOS || Platform.isFuchsia
+      ? double.maxFinite
+      : 600.0;
+  WidgetStateProp<double> elevationButton = WidgetStateProp<double>((
+    Set<WidgetState> states,
+  ) {
     if (states.contains(WidgetState.hovered)) return 5.0;
     if (states.contains(WidgetState.disabled)) return 0.0;
     if (states.contains(WidgetState.pressed)) return 0.0;
@@ -92,46 +100,60 @@ ThemeData theme({required bool dark}) {
     return 3.0;
   });
   // Button
-  WidgetStatePropertyAll<Size> maxSizeButton = WidgetStatePropertyAll<Size>(Size(maxWidth, 200));
+  WidgetStatePropertyAll<Size> maxSizeButton = WidgetStatePropertyAll<Size>(
+    Size(maxWidth, 200),
+  );
   //
-  WidgetStatePropertyAll<EdgeInsets> paddingButton = WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.all(12.0.r));
+  WidgetStatePropertyAll<EdgeInsets> paddingButton =
+      WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.all(12.0.r));
   //
-  WidgetStateProp<RoundedRectangleBorder> shapeButton = WidgetStateProp<RoundedRectangleBorder>((Set<WidgetState> states) {
-    bool enabled = !states.contains(WidgetState.disabled);
-    bool hovered = states.contains(WidgetState.hovered);
-    return RoundedRectangleBorder(
-      side: (Set<WidgetState> states) {
-        if (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) {
-          return BorderSide.none;
-        }
-        if (hovered && enabled) {
-          return BorderSide.none;
-        } else if (!enabled) {
-          return BorderSide(color: Colors.grey.contrast(dark ? -20 : -40, dark), width: 1.0);
-        } else {
-          return BorderSide(color: dark ? Colors.white : colorScheme.primary, width: 2.0.r);
-        }
-      }(states),
-      borderRadius: BorderRadius.circular(8.r),
-    );
-  });
+  WidgetStateProp<RoundedRectangleBorder> shapeButton =
+      WidgetStateProp<RoundedRectangleBorder>((Set<WidgetState> states) {
+        bool enabled = !states.contains(WidgetState.disabled);
+        bool hovered = states.contains(WidgetState.hovered);
+        return RoundedRectangleBorder(
+          side: (Set<WidgetState> states) {
+            if (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) {
+              return BorderSide.none;
+            }
+            if (hovered && enabled) {
+              return BorderSide.none;
+            } else if (!enabled) {
+              return BorderSide(
+                color: Colors.grey.contrast(dark ? -20 : -40, dark),
+                width: 1.0,
+              );
+            } else {
+              return BorderSide(
+                color: dark ? Colors.white : colorScheme.primary,
+                width: 2.0.r,
+              );
+            }
+          }(states),
+          borderRadius: BorderRadius.circular(8.r),
+        );
+      });
   //
-  WidgetStateProperty<Color> foreGroundButton = WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-    bool enabled = !states.contains(WidgetState.disabled);
-    bool hovered = states.contains(WidgetState.hovered);
-    if (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) {
-      return !enabled ? colorFore : Colors.white;
-    }
-    if (hovered && enabled) {
-      return Colors.white;
-    } else if (!enabled) {
-      return fgColor.contrast(dark ? -20 : -40, dark);
-    } else {
-      return dark ? Colors.white : colorScheme.primary;
-    }
-  });
+  WidgetStateProperty<Color> foreGroundButton = WidgetStateProperty.resolveWith(
+    (Set<WidgetState> states) {
+      bool enabled = !states.contains(WidgetState.disabled);
+      bool hovered = states.contains(WidgetState.hovered);
+      if (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) {
+        return !enabled ? colorFore : Colors.white;
+      }
+      if (hovered && enabled) {
+        return Colors.white;
+      } else if (!enabled) {
+        return fgColor.contrast(dark ? -20 : -40, dark);
+      } else {
+        return dark ? Colors.white : colorScheme.primary;
+      }
+    },
+  );
   //
-  WidgetStateProperty<Color> bgFilledButton = WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+  WidgetStateProperty<Color> bgFilledButton = WidgetStateProperty.resolveWith((
+    Set<WidgetState> states,
+  ) {
     bool enabled = !states.contains(WidgetState.disabled);
     bool hovered = states.contains(WidgetState.hovered);
     if (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) {
@@ -140,7 +162,9 @@ ThemeData theme({required bool dark}) {
     if (hovered && enabled) {
       return colorScheme.primary;
     } else if (!enabled) {
-      return Colors.grey.contrast(dark ? 20 : 40, dark).withAlpha((0.3 * 255).toInt());
+      return Colors.grey
+          .contrast(dark ? 20 : 40, dark)
+          .withAlpha((0.3 * 255).toInt());
     } else {
       return bgColor;
     }
@@ -148,10 +172,14 @@ ThemeData theme({required bool dark}) {
   //
   FilledButtonThemeData filledButtonThemeData = FilledButtonThemeData(
     style: ButtonStyle(
-      shadowColor: WidgetStatePropertyAll<Color>(fgColor.withAlpha((.35 * 255).toInt())),
+      shadowColor: WidgetStatePropertyAll<Color>(
+        fgColor.withAlpha((.35 * 255).toInt()),
+      ),
       backgroundColor: bgFilledButton,
       foregroundColor: foreGroundButton,
-      textStyle: WidgetStatePropertyAll<TextStyle>(ts.copyWith(color: fgColor, fontSize: 18.spMin)),
+      textStyle: WidgetStatePropertyAll<TextStyle>(
+        ts.copyWith(color: fgColor, fontSize: 18.spMin),
+      ),
       maximumSize: maxSizeButton,
       elevation: elevationButton,
       padding: paddingButton,
@@ -193,7 +221,12 @@ ThemeData theme({required bool dark}) {
     primarySwatch: primaryColor,
     // PALETTE END
     //
-    cardTheme: CardThemeData(color: bgColor, elevation: 8, shadowColor: fgColor.withAlpha((.35 * 255).toInt()), shape: Border()),
+    cardTheme: CardThemeData(
+      color: bgColor,
+      elevation: 8,
+      shadowColor: fgColor.withAlpha((.35 * 255).toInt()),
+      shape: Border(),
+    ),
     // TEXT START
     textTheme: textTheme,
     iconTheme: iconTheme,
@@ -210,7 +243,9 @@ ThemeData theme({required bool dark}) {
       backgroundColor: bgColor.contrast(20, dark),
       collapsedBackgroundColor: bgColor.contrast(10, dark),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      collapsedShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
       tilePadding: EdgeInsets.symmetric(vertical: 0, horizontal: 10),
     ),
     listTileTheme: ListTileThemeData(
@@ -261,7 +296,9 @@ ThemeData theme({required bool dark}) {
         alignment: Alignment.center,
       ),
     ),
-    elevatedButtonTheme: ElevatedButtonThemeData(style: filledButtonThemeData.style),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: filledButtonThemeData.style,
+    ),
     menuButtonTheme: MenuButtonThemeData(),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: filledButtonThemeData.style,
@@ -319,10 +356,18 @@ ThemeData theme({required bool dark}) {
       dayStyle: TextStyle(fontSize: 11.spMin),
       yearStyle: TextStyle(fontSize: 13.spMin),
       weekdayStyle: TextStyle(fontSize: 13.spMin),
-      confirmButtonStyle: ButtonStyle(textStyle: WidgetStatePropertyAll<TextStyle>(TextStyle(fontSize: 19.spMin))),
+      confirmButtonStyle: ButtonStyle(
+        textStyle: WidgetStatePropertyAll<TextStyle>(
+          TextStyle(fontSize: 19.spMin),
+        ),
+      ),
       headerHelpStyle: TextStyle(fontSize: 12.spMin),
       headerHeadlineStyle: TextStyle(fontSize: 12.spMin),
-      cancelButtonStyle: ButtonStyle(textStyle: WidgetStatePropertyAll<TextStyle>(TextStyle(fontSize: 16.spMin))),
+      cancelButtonStyle: ButtonStyle(
+        textStyle: WidgetStatePropertyAll<TextStyle>(
+          TextStyle(fontSize: 16.spMin),
+        ),
+      ),
     ),
 
     dropdownMenuTheme: DropdownMenuThemeData(
@@ -338,8 +383,17 @@ ThemeData theme({required bool dark}) {
       elevation: 0,
       centerTitle: true,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(color: fgColor.contrast(50, dark), fontSize: 20.sw, fontWeight: FontWeight.bold),
-      iconTheme: IconThemeData(color: fgColor, weight: 900, fill: 1, opticalSize: 96),
+      titleTextStyle: TextStyle(
+        color: fgColor.contrast(50, dark),
+        fontSize: 20.sw,
+        fontWeight: FontWeight.bold,
+      ),
+      iconTheme: IconThemeData(
+        color: fgColor,
+        weight: 900,
+        fill: 1,
+        opticalSize: 96,
+      ),
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       toolbarTextStyle: textTheme.bodyMedium,
     ),
@@ -349,7 +403,11 @@ ThemeData theme({required bool dark}) {
       indicator: BoxDecoration(borderRadius: BorderRadius.circular(0)),
     ),
     bottomAppBarTheme: BottomAppBarThemeData(elevation: 0),
-    drawerTheme: DrawerThemeData(width: Platform.isAndroid || Platform.isIOS || Platform.isFuchsia ? 304.r : 400),
+    drawerTheme: DrawerThemeData(
+      width: Platform.isAndroid || Platform.isIOS || Platform.isFuchsia
+          ? 304.r
+          : 400,
+    ),
 
     // Messages && Dialogs
     badgeTheme: BadgeThemeData(
@@ -359,7 +417,11 @@ ThemeData theme({required bool dark}) {
       textColor: Colors.white,
       textStyle: TextStyle(fontSize: 14.spMin, color: Colors.white),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: Colors.transparent, elevation: 0, shape: RoundedRectangleBorder()),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(),
+    ),
     tooltipTheme: TooltipThemeData(
       textStyle: TextStyle(color: fgColor, fontSize: 16.spMin),
       padding: EdgeInsets.all(12.r),
@@ -375,7 +437,9 @@ ThemeData theme({required bool dark}) {
       actionTextColor: fgColor,
       actionBackgroundColor: bgColor.contrast((dark ? -1 : 1) * 5, dark),
       closeIconColor: fgColor,
-      width: (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia) ? double.maxFinite : 400,
+      width: (Platform.isAndroid || Platform.isIOS || Platform.isFuchsia)
+          ? double.maxFinite
+          : 400,
       showCloseIcon: true,
       contentTextStyle: TextStyle(color: fgColor, fontSize: 14.spMin),
     ),
