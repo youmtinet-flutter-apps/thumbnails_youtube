@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path/path.dart';
@@ -300,7 +300,8 @@ class StackLoading extends StatelessWidget {
           decoration: BoxDecoration(
             image: DecorationImage(
               image: AssetImage('assets/wa-doodle.png'), // Your image path here
-              repeat: ImageRepeat.repeat, // You can change this property according to your needs
+              repeat: ImageRepeat
+                  .repeat, // You can change this property according to your needs
             ),
           ),
         ),

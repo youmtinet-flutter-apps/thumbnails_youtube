@@ -72,8 +72,10 @@ class DefaultFirebaseOptions {
     projectId: 'youneswhatsapp-19dfa',
     databaseURL: 'https://youneswhatsapp-19dfa.firebaseio.com',
     storageBucket: 'youneswhatsapp-19dfa.appspot.com',
-    androidClientId: '150520271583-ar3b2282j73bpo1u5lh2evf70uu7412i.apps.googleusercontent.com',
-    iosClientId: '150520271583-4v5delkv0nprfu17fkssvq5riqi1juc4.apps.googleusercontent.com',
+    androidClientId:
+        '150520271583-ar3b2282j73bpo1u5lh2evf70uu7412i.apps.googleusercontent.com',
+    iosClientId:
+        '150520271583-4v5delkv0nprfu17fkssvq5riqi1juc4.apps.googleusercontent.com',
     iosBundleId: 'com.ymrabtiapps.thumbnails.thumbnailYoutube',
   );
 }
