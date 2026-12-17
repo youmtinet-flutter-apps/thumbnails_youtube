@@ -31,8 +31,6 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
-              with:
-                  fetch-depth: 0 # full history so `git rev-list --count HEAD` gives a real versionCode
 
             - name: Extract version from tag
               if: startsWith(github.ref, 'refs/tags/v')
@@ -42,11 +40,11 @@ jobs:
                   echo "version=$TAG" >> $GITHUB_OUTPUT
                   echo "Deploying version: $TAG"
 
-            - name: Set up Java 21
+            - name: Set up Java 17
               uses: actions/setup-java@v4
               with:
                   distribution: "temurin"
-                  java-version: "21"
+                  java-version: "17"
 
             - name: Set up Flutter
               uses: subosito/flutter-action@v2
@@ -71,28 +69,28 @@ jobs:
                   mkdir -p android/app/keystore
                   echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/keythumbnails.jks
 
-            # app/build.gradle.kts reads signing + version only from android/local.properties
-            # (flutter pub get already created it, so append).
-            - name: Write signing & version to local.properties
+            - name: Write key.properties
+              if: inputs.promote_from == '' || inputs.promote_from == null
+              run: |
+                  cat > android/key.properties <<EOF
+                  storeFile=keythumbnails.jks
+                  storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+                  keyAlias=${{ secrets.KEY_ALIAS }}
+                  keyPassword=${{ secrets.KEY_PASSWORD }}
+                  EOF
+
+            - name: Write version.properties
               if: inputs.promote_from == '' || inputs.promote_from == null
               run: |
                   TAG="${{ github.ref_name }}"
-                  if [[ "${{ github.ref_type }}" == "tag" ]]; then
-                    VERSION_NAME="${TAG#v}"
-                    VERSION_NAME="${VERSION_NAME%+*}"
-                  else
-                    VERSION_NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-                  fi
+                  VERSION_NAME="${TAG#v}"
+                  VERSION_NAME="${VERSION_NAME%+*}"
                   if [[ "$TAG" == *"+"* ]]; then
                     VERSION_CODE="${TAG##*+}"
                   else
                     VERSION_CODE=$(git rev-list --count HEAD)
                   fi
-                  cat >> android/local.properties <<EOF
-                  release.storeFile=keythumbnails.jks
-                  release.storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-                  release.keyAlias=${{ secrets.KEY_ALIAS }}
-                  release.keyPassword=${{ secrets.KEY_PASSWORD }}
+                  cat > android/version.properties <<EOF
                   versionCode=${VERSION_CODE}
                   versionName=${VERSION_NAME}
                   EOF
@@ -146,4 +144,5 @@ jobs:
               run: |
                   rm -f android/google-play-service-account.json
                   rm -f android/app/keythumbnails.jks
-                  rm -f android/local.properties
+                  rm -f android/key.properties
+                  rm -f android/version.properties
