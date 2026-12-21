@@ -1,4 +1,4 @@
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+import com.android.build.api.variant.FilterConfiguration
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -6,7 +6,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
 }
@@ -91,13 +90,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        }
-    }
-
-
     defaultConfig {
         applicationId = "com.ymrabtiapps.thumbnails.thumbnail_youtube"
         // google_mobile_ads 9.x (Google Mobile Ads SDK 25.5.0) requires API 24+.
@@ -127,25 +119,31 @@ android {
         }
     }
 
-    applicationVariants.all {
-        val variantName = name
-        val versionCodeValue = versionCode
-        val versionNameValue = versionName
-
-        outputs.all {
-            val date = SimpleDateFormat("yyMMdd.HHmm").format(Date())
-            val arch = filters.find {
-                it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI.name
-            }?.identifier ?: "universal"
-            val newName = "youtube-thumbnails-$date-v$versionNameValue+$versionCodeValue-$variantName-$arch.apk"
-            (this as BaseVariantOutputImpl).outputFileName = newName
-        }
-    }
-
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name
+        variant.outputs.forEach { output ->
+            val date = SimpleDateFormat("yyMMdd.HHmm").format(Date())
+            val arch = output.filters.find {
+                it.filterType == FilterConfiguration.FilterType.ABI
+            }?.identifier ?: "universal"
+            output.outputFileName.set(
+                "youtube-thumbnails-$date-v$currentVersionName+$currentVersionCode-$variantName-$arch.apk"
+            )
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
