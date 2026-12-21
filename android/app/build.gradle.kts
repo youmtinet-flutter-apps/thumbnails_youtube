@@ -10,20 +10,40 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// Load optional signing properties from local.properties (kept out of VCS)
-val versionPropsFile = rootProject.file("local.properties")
+val localPropsFile = rootProject.file("local.properties")
 val localProps = Properties()
-if (versionPropsFile.exists()) {
-    versionPropsFile.inputStream().use { localProps.load(it) }
+if (localPropsFile.exists()) {
+    localPropsFile.inputStream().use { localProps.load(it) }
 }
 
-val releaseStoreFile = localProps.getProperty("release.storeFile")
-val releaseStorePassword = localProps.getProperty("release.storePassword")
-val releaseKeyAlias = localProps.getProperty("release.keyAlias")
-val releaseKeyPassword = localProps.getProperty("release.keyPassword")
+val keyPropsFile = rootProject.file("key.properties")
+val keyProps = Properties()
+if (keyPropsFile.exists()) {
+    keyPropsFile.inputStream().use { keyProps.load(it) }
+}
 
-val currentVersionCode = (localProps.getProperty("versionCode") ?: "1").toInt()
-val currentVersionName = localProps.getProperty("versionName") ?: "1.0.0"
+val versionPropsFile = rootProject.file("version.properties")
+val versionProps = Properties()
+if (versionPropsFile.exists()) {
+    versionPropsFile.inputStream().use { versionProps.load(it) }
+}
+
+val releaseStoreFile = keyProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("release.storeFile")
+val releaseStorePassword = keyProps.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("release.storePassword")
+val releaseKeyAlias = keyProps.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("release.keyAlias")
+val releaseKeyPassword = keyProps.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("release.keyPassword")
+
+val currentVersionCode = (
+    versionProps.getProperty("versionCode")
+        ?: localProps.getProperty("versionCode")
+        ?: "1"
+    ).toInt()
+val currentVersionName =
+    versionProps.getProperty("versionName") ?: localProps.getProperty("versionName") ?: "1.0.0"
 
 // Version bumping task for release builds
 tasks.register("bumpVersion") {
@@ -50,9 +70,11 @@ tasks.register("bumpVersion") {
         println(">>> Bumped versionName: $currentVersionName → $newVersionName")
         println(">>> Bumped versionCode: $currentVersionCode → $newVersionCode")
 
-        localProps["versionCode"] = newVersionCode.toString()
-        localProps["versionName"] = newVersionName
-        versionPropsFile.outputStream().use { localProps.store(it, null) }
+        val targetPropsFile = if (versionPropsFile.exists()) versionPropsFile else localPropsFile
+        val targetProps = if (versionPropsFile.exists()) versionProps else localProps
+        targetProps["versionCode"] = newVersionCode.toString()
+        targetProps["versionName"] = newVersionName
+        targetPropsFile.outputStream().use { targetProps.store(it, null) }
     }
 }
 
